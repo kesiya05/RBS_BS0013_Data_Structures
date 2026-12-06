@@ -30,41 +30,59 @@ std::size_t AdjacencyListGraph::edge_count() const noexcept { return edges_; }
 void AdjacencyListGraph::check(std::size_t u) const { validate(u,adj_.size()); }
 bool AdjacencyMatrixGraph::has_edge(std::size_t u,std::size_t v) const {
     check(u); check(v);
-    // TODO 1: Read row-major matrix cell.
-    return false;
+    // row u, column v -> index u*n + v
+    return matrix_[u*n_ + v] != 0;
 }
 bool AdjacencyMatrixGraph::add_edge(std::size_t u,std::size_t v) {
     check(u); check(v);
-    // TODO 2: Reject duplicate, set cell(s), increment logical edge count.
-    return false;
+    if (has_edge(u,v)) return false;
+    matrix_[u*n_ + v] = 1;
+    if (!directed_) matrix_[v*n_ + u] = 1;  // same cell when u == v, still one edge
+    ++edges_;
+    return true;
 }
 bool AdjacencyMatrixGraph::remove_edge(std::size_t u,std::size_t v) {
     check(u); check(v);
-    // TODO 3: Clear cell(s) only when edge exists.
-    return false;
+    if (!has_edge(u,v)) return false;
+    matrix_[u*n_ + v] = 0;
+    if (!directed_) matrix_[v*n_ + u] = 0;
+    --edges_;
+    return true;
 }
 std::vector<std::size_t> AdjacencyMatrixGraph::neighbors(std::size_t u) const {
     check(u);
-    // TODO 4: Scan row in ascending vertex order.
-    return {};
+    // going through the row from 0 to n-1 already gives sorted output, O(V)
+    std::vector<std::size_t> result;
+    for (std::size_t v = 0; v < n_; ++v) {
+        if (matrix_[u*n_ + v]) result.push_back(v);
+    }
+    return result;
 }
 bool AdjacencyListGraph::has_edge(std::size_t u,std::size_t v) const {
     check(u); check(v);
-    // TODO 5: Search adj_[u].
-    return false;
+    // the bucket is unsorted, so a linear search, O(deg(u))
+    return std::find(adj_[u].begin(), adj_[u].end(), v) != adj_[u].end();
 }
 bool AdjacencyListGraph::add_edge(std::size_t u,std::size_t v) {
     check(u); check(v);
-    // TODO 6: No duplicates; add symmetric link when undirected; count once.
-    return false;
+    if (has_edge(u,v)) return false;  // no parallel edges
+    adj_[u].push_back(v);
+    // undirected: also store it at v, but a self-loop is stored only once
+    if (!directed_ && u != v) adj_[v].push_back(u);
+    ++edges_;
+    return true;
 }
 bool AdjacencyListGraph::remove_edge(std::size_t u,std::size_t v) {
     check(u); check(v);
-    // TODO 7: Remove from bucket(s) and decrement count once.
-    return false;
+    if (!erase_one(adj_[u], v)) return false;
+    if (!directed_ && u != v) erase_one(adj_[v], u);
+    --edges_;
+    return true;
 }
 std::vector<std::size_t> AdjacencyListGraph::neighbors(std::size_t u) const {
     check(u);
-    // TODO 8: Return sorted copy without exposing internal bucket.
-    return {};
+    // copy, then sort the copy, so the caller can't change our bucket
+    std::vector<std::size_t> result = adj_[u];
+    std::sort(result.begin(), result.end());
+    return result;
 }
