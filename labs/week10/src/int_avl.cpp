@@ -30,21 +30,55 @@ std::vector<int> IntAVL::inorder() const {
     return result;
 }
 bool IntAVL::insert(int key) { return insert_at(root_, key); }
+// height = 1 + taller child, empty child counts as 0
 void IntAVL::refresh(Node* p) noexcept {
-    // TODO 1: cache the correct subtree height.
-    (void)p;
+    if (!p) return;
+    p->height = 1 + std::max(get_height(p->left), get_height(p->right));
 }
+/*
+    a                b
+   / \              / \
+  x   b     ->     a   y
+     / \          / \
+    m   y        x   m
+  m (pivot's left subtree) is bigger than a and smaller than b, so it moves to a's right
+*/
 void IntAVL::rotate_left(Node*& link) noexcept {
-    // TODO 2: preserve the middle subtree, rewire and refresh heights.
-    (void)link;
+    Node* old_root = link;
+    Node* pivot = old_root->right;
+    old_root->right = pivot->left;   // keep the middle subtree
+    pivot->left = old_root;
+    refresh(old_root);               // old root is now below the pivot, so refresh it first
+    refresh(pivot);
+    link = pivot;                    // parent (or root_) now points at the pivot
 }
+// mirror of rotate_left, the pivot's right subtree moves to the old root's left
 void IntAVL::rotate_right(Node*& link) noexcept {
-    // TODO 3: mirror the left rotation.
-    (void)link;
+    Node* old_root = link;
+    Node* pivot = old_root->left;
+    old_root->left = pivot->right;
+    pivot->right = old_root;
+    refresh(old_root);
+    refresh(pivot);
+    link = pivot;
 }
+// balance factor = left height - right height. outside of -1..1 needs fixing.
 void IntAVL::rebalance(Node*& link) noexcept {
-    // TODO 4: distinguish LL, RR, LR and RL using balance factors.
-    (void)link;
+    if (!link) return;
+    const int bf = balance_factor(link);
+    if (bf > 1) {
+        // left side too tall
+        if (balance_factor(link->left) < 0) {
+            rotate_left(link->left);   // LR: first turn it into LL
+        }
+        rotate_right(link);            // LL
+    } else if (bf < -1) {
+        // right side too tall
+        if (balance_factor(link->right) > 0) {
+            rotate_right(link->right); // RL: first turn it into RR
+        }
+        rotate_left(link);             // RR
+    }
 }
 bool IntAVL::insert_at(Node*& link, int key) {
     if (!link) {
@@ -70,11 +104,9 @@ bool IntAVL::validate(const Node* p, std::optional<int> lo,
     if (!validate(p->left, lo, p->key, count, left_height) ||
         !validate(p->right, p->key, hi, count, right_height)) return false;
     actual_height = 1 + std::max(left_height, right_height);
-    // TODO 5: check stored height and local AVL balance bound.
-    (void)actual_height;
-    (void)left_height;
-    (void)right_height;
-    return false;
+    // the cached height must match the real one, and this node must be balanced
+    if (p->height != actual_height) return false;
+    return std::abs(left_height - right_height) <= 1;
 }
 bool IntAVL::check_invariant() const noexcept {
     std::size_t count = 0;
