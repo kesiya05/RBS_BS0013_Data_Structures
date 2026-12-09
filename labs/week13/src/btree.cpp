@@ -6,21 +6,73 @@ BTree::BTree(std::size_t minimum_degree)
     : degree_(minimum_degree), root_(std::make_unique<Node>(true)) {
     if (minimum_degree < 2) throw std::invalid_argument("degree must be at least 2");
 }
+// in each node find the first key >= key. if it's equal we found it,
+// otherwise go to the child at that position (the gap between the keys)
 bool BTree::contains(int key) const {
-    // TODO 1: descend through separator-key intervals until match or leaf.
-    (void)key; return false;
+    const Node* node = root_.get();
+    while (node) {
+        const auto pos = std::lower_bound(node->keys.begin(), node->keys.end(), key);
+        if (pos != node->keys.end() && *pos == key) return true;
+        if (node->leaf) return false;
+        node = node->children[static_cast<std::size_t>(pos - node->keys.begin())].get();
+    }
+    return false;
 }
+// the child at index is full (2t-1 keys).
+// keys 0..t-2 stay, key t-1 goes up to the parent, keys t..2t-2 go to a new right node.
+// if it's internal, children t..2t-1 (t of them) move to the new node too.
 void BTree::split_child(Node& parent, std::size_t index) {
-    // TODO 2: promote median; move keys and children to a new right sibling.
-    (void)parent; (void)index;
+    const std::size_t t = degree_;
+    Node& left = *parent.children[index];
+    auto right = std::make_unique<Node>(left.leaf);
+
+    const int middle = left.keys[t - 1];
+    right->keys.assign(left.keys.begin() + static_cast<std::ptrdiff_t>(t), left.keys.end());
+    left.keys.resize(t - 1);
+
+    if (!left.leaf) {
+        // move (not copy) the unique_ptrs, so each child still has exactly one owner
+        for (std::size_t i = t; i < left.children.size(); ++i) {
+            right->children.push_back(std::move(left.children[i]));
+        }
+        left.children.resize(t);
+    }
+
+    parent.keys.insert(parent.keys.begin() + static_cast<std::ptrdiff_t>(index), middle);
+    parent.children.insert(parent.children.begin() + static_cast<std::ptrdiff_t>(index) + 1,
+                           std::move(right));
 }
+// node has room. in a leaf just put the key in its sorted place.
+// otherwise split the child first if it's full, so we never go into a full node.
 void BTree::insert_non_full(Node& node, int key) {
-    // TODO 3: insert sorted leaf key or split a full child before descending.
-    (void)node; (void)key;
+    auto pos = std::lower_bound(node.keys.begin(), node.keys.end(), key);
+    if (node.leaf) {
+        node.keys.insert(pos, key);
+        return;
+    }
+    std::size_t i = static_cast<std::size_t>(pos - node.keys.begin());
+    if (node.children[i]->keys.size() == 2 * degree_ - 1) {
+        split_child(node, i);
+        // the promoted key is now node.keys[i], go right if our key is bigger
+        if (key > node.keys[i]) ++i;
+    }
+    insert_non_full(*node.children[i], key);
 }
 bool BTree::insert(int key) {
-    // TODO 4: reject duplicate, split a full root, descend, update size_ once.
-    (void)key; return false;
+    // check first, so a duplicate never causes a split
+    if (contains(key)) return false;
+
+    if (root_->keys.size() == 2 * degree_ - 1) {
+        // full root: new empty root above it, then split the old root.
+        // this is the only way the tree gets taller, so leaves stay at the same depth
+        auto new_root = std::make_unique<Node>(false);
+        new_root->children.push_back(std::move(root_));
+        root_ = std::move(new_root);
+        split_child(*root_, 0);
+    }
+    insert_non_full(*root_, key);
+    ++size_;
+    return true;
 }
 std::size_t BTree::height() const noexcept {
     if (size_ == 0) return 0;
