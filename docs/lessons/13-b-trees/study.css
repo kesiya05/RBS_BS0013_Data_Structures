@@ -1,0 +1,15 @@
+/* Optional study material. Keep the existing tree canvases at full width. */
+.bt-v2-paths{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:.75rem;margin:1rem 0}
+.bt-v2-paths article,.bt-note{border:1px solid var(--line);border-radius:.5rem;padding:.75rem;background:var(--surface);min-width:0}
+.bt-v2-paths h3{margin:.1rem 0 .4rem}.bt-v2-paths p,.bt-note p{margin:.35rem 0}
+.bt-context{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,280px);gap:1rem;align-items:start;margin:.75rem 0}
+.bt-note{border-left:3px solid var(--accent);font-size:.92rem}
+.bt-extra,.bt-question-group{border:1px solid var(--line);background:var(--surface);border-radius:.5rem;margin:.75rem 0;padding:.6rem .8rem;min-width:0}
+.bt-extra>summary,.bt-question-group>summary{cursor:pointer;color:var(--accent);font-weight:650;line-height:1.5;overflow-wrap:anywhere}
+.bt-extra[open]>summary,.bt-question-group[open]>summary{padding-bottom:.55rem;border-bottom:1px solid var(--line)}
+.bt-extra-body{min-width:0;padding-top:.45rem}.bt-extra-body pre{max-width:100%;overflow-x:auto;white-space:pre}
+.bt-extra-body dt{font-weight:650;margin-top:.5rem}.bt-extra-body dd{margin-left:1rem}.bt-extra-body li{margin:.35rem 0;overflow-wrap:anywhere}
+.bt-study-figure{margin:.75rem 0}.bt-study-figure img{display:block;width:100%;height:auto;max-width:760px;border-radius:.5rem}.bt-study-figure figcaption{font-size:.88rem;color:var(--muted);margin:.35rem 0}
+.bt-extra:target,.bt-question-group:target{outline:2px solid var(--accent);outline-offset:3px}
+.bt-extra summary:focus-visible,.bt-question-group summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+@media(max-width:720px){.bt-context{grid-template-columns:minmax(0,1fr);gap:.5rem}.bt-extra,.bt-question-group{padding:.5rem .65rem}}

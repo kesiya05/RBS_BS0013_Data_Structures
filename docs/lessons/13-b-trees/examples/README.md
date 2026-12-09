@@ -10,3 +10,10 @@ These are supplementary, independent demonstrations, not lab solutions. Compile 
 - [06_occupancy_checks.cpp](06_occupancy_checks.cpp) — Local occupancy check. Check a nonroot occupancy condition in isolation.
 - [07_page_capacity.cpp](07_page_capacity.cpp) — Hypothetical page capacity. The layout is hypothetical, not sizeof a C++ node.
 - [08_range_lookup.cpp](08_range_lookup.cpp) — Ordered range query in STL. A standard ordered container supplies range operations; std::set is not required to be a B-tree.
+
+## Version 2 optional independent experiments
+
+- [09_comparison_counting.cpp](09_comparison_counting.cpp) — Instrument comparison counts. Candidate 15, linear 8; binary count depends on implementation (normally 3). Counts comparator calls only, not equality or elapsed time.
+- [10_cache_locality.cpp](10_cache_locality.cpp) — Sequential versus shuffled access. All checksums equal 549755289600. Compile with -O2 for meaningful timing; alternating order and repeated trials reduce bias but do not control all cache/CPU effects.
+- [11_binary_page_layout.cpp](11_binary_page_layout.cpp) — Explicit little-endian record encoding. Prints 12345678 in hexadecimal. This is portable explicit byte encoding, not serializing a C++ object or implementing disk pages.
+- [12_ordered_container_range.cpp](12_ordered_container_range.cpp) — Ordered versus unordered range lookup. Prints 4 6 8 10 and counts 4, 4. Ordered lookup O(log n + K), full unordered scan O(n); no specific std::set implementation is mandated.
